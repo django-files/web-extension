@@ -158,4 +158,7 @@ async function getPage(name, log, size) {
     await screenshot('popup')
 
     await browser.close()
-})()
+})().catch((err) => {
+    console.error(err)
+    process.exit(1)
+})

@@ -54,12 +54,12 @@ async function onInstalled(details) {
 
     if (options.contextMenu) {
         // noinspection ES6MissingAwait
-        createContextMenus(options)
+        await createContextMenus(options)
     }
     const manifest = chrome.runtime.getManifest()
     if (details.reason === 'install') {
         // noinspection ES6MissingAwait
-        chrome.runtime.openOptionsPage()
+        await chrome.runtime.openOptionsPage()
         await chrome.tabs.create({ active: false, url: installURL })
     } else if (details.reason === 'update' && options.showUpdate) {
         if (manifest.version !== details.previousVersion) {
@@ -76,7 +76,7 @@ async function onInstalled(details) {
         }
     }
     // noinspection ES6MissingAwait
-    setPopup()
+    await setPopup()
     setUninstallURL()
 }
 
@@ -99,7 +99,7 @@ async function onStartup() {
         }
     }
     // noinspection ES6MissingAwait
-    setPopup()
+    await setPopup()
     setUninstallURL()
 }
 
@@ -216,7 +216,7 @@ function onChanged(changes, namespace) {
                 if (newValue?.contextMenu) {
                     console.log('Enabled contextMenu...')
                     // noinspection JSIgnoredPromiseFromCall
-                    createContextMenus(newValue)
+                    void createContextMenus(newValue)
                 } else {
                     console.log('Disabled contextMenu...')
                     chrome.contextMenus?.removeAll()
@@ -237,7 +237,7 @@ function onMessage(message, sender) {
     if (message === 'createContextMenus') {
         chrome.storage.sync.get(['options'], (items) => {
             // noinspection JSIgnoredPromiseFromCall
-            createContextMenus(items.options)
+            void createContextMenus(items.options)
         })
     }
     if (message.type === 'log') {
