@@ -44,18 +44,18 @@ jobs:
         run: |
           npm run test
 
-      - name: "Push Artifacts"
-        uses: cssnr/push-artifacts-action@master
-        with:
-          source: "tests/screenshots/"
-          dest: "/static"
-          host: ${{ secrets.RSYNC_HOST }}
-          user: ${{ secrets.RSYNC_USER }}
-          pass: ${{ secrets.RSYNC_PASS }}
-          port: ${{ secrets.RSYNC_PORT }}
-          webhost: "https://artifacts.hosted-domains.com"
-          webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          #token: ${{ secrets.GITHUB_TOKEN }}
+      #- name: "Push Artifacts"
+      #  uses: cssnr/push-artifacts-action@master
+      #  with:
+      #    source: "tests/screenshots/"
+      #    dest: "/static"
+      #    host: ${{ secrets.RSYNC_HOST }}
+      #    user: ${{ secrets.RSYNC_USER }}
+      #    pass: ${{ secrets.RSYNC_PASS }}
+      #    port: ${{ secrets.RSYNC_PORT }}
+      #    webhost: "https://artifacts.hosted-domains.com"
+      #    webhook: ${{ secrets.DISCORD_WEBHOOK }}
+      #    #token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: "Schedule Failure Notification"
         uses: sarisia/actions-status-discord@eb045afee445dc055c18d3d90bd0f244fd062708 # v1.16.0
