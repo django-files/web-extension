@@ -572,7 +572,7 @@ function updateTable(data, options) /* NOSONAR */ {
 
         if (options.popupIcons) {
             // noinspection JSIgnoredPromiseFromCall
-            updateFileIcons(data[i], div)
+            void updateFileIcons(data[i], div)
         }
 
         const board = hoverboard.cloneNode(true)
@@ -599,7 +599,7 @@ function updateTable(data, options) /* NOSONAR */ {
         const drop = document.querySelector('.clone > .dropdown-menu').cloneNode(true)
         drop.id = `ctx-${i}`
         // noinspection JSIgnoredPromiseFromCall
-        updateContextMenu(drop, data[i])
+        void updateContextMenu(drop, data[i])
         const fileName = drop.querySelector('li.mouse-link')
         fileName.innerText = data[i].name
         fileName.dataset.clipboardText = data[i].name
@@ -985,7 +985,7 @@ function displayAlert({ message, type = 'warning', auth = false } = {}) {
         authAlert.classList.remove('d-none')
         authError = true
         // noinspection JSIgnoredPromiseFromCall
-        checkSiteAuth()
+        void checkSiteAuth()
     }
 }
 
