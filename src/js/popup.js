@@ -335,9 +335,12 @@ function initUppy(options) {
  */
 export async function linkClick(event, close = true) {
     console.debug('linkClick:', event)
-    event.preventDefault()
     const target = event.currentTarget || event.target
     console.debug('target:', target)
+    if (target.closest('[data-action]')) {
+        return
+    }
+    event.preventDefault()
     const { popupView } = await chrome.storage.local.get(['popupView'])
     if (popupView !== 'popup') {
         close = false
@@ -577,6 +580,8 @@ function updateTable(data, options) /* NOSONAR */ {
 
         board.querySelector('.copy-link').dataset.clipboardText = data[i].url
         board.querySelector('.copy-raw').dataset.clipboardText = rawURL.href
+        const downloadLink = board.querySelector('.download-file')
+        downloadLink.dataset.raw = rawURL.href
 
         div.appendChild(board)
         cell1.appendChild(div)
@@ -773,6 +778,34 @@ async function ctxMenu(event) {
         passwordModal.show()
     } else if (action === 'private') {
         await togglePrivate()
+    } else if (action === 'download') {
+        await downloadFile(file)
+    }
+}
+
+/**
+ * Download File from raw URL
+ * @function downloadFile
+ * @param {Object} file
+ */
+async function downloadFile(file) {
+    console.debug('downloadFile:', file)
+    const { options } = await chrome.storage.sync.get(['options'])
+    const rawURL = new URL(`/raw/${file.name}`, options.siteUrl)
+    if (file.private) {
+        rawURL.searchParams.append('token', options.authToken)
+    }
+    if (file.password) {
+        rawURL.searchParams.append('password', file.password)
+    }
+    try {
+        await chrome.downloads.download({
+            url: rawURL.href,
+            filename: file.name,
+        })
+    } catch (e) {
+        console.error('Download error:', e)
+        showToast(`Error Downloading: <b>${file.name}</b>`, 'danger')
     }
 }
 
