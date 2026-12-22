@@ -335,9 +335,12 @@ function initUppy(options) {
  */
 export async function linkClick(event, close = true) {
     console.debug('linkClick:', event)
-    event.preventDefault()
     const target = event.currentTarget || event.target
     console.debug('target:', target)
+    if (target.closest('[data-action]')) {
+        return
+    }
+    event.preventDefault()
     const { popupView } = await chrome.storage.local.get(['popupView'])
     if (popupView !== 'popup') {
         close = false
@@ -578,8 +581,6 @@ function updateTable(data, options) /* NOSONAR */ {
         board.querySelector('.copy-link').dataset.clipboardText = data[i].url
         board.querySelector('.copy-raw').dataset.clipboardText = rawURL.href
         const downloadLink = board.querySelector('.download-file')
-        downloadLink.href = rawURL.href
-        downloadLink.download = data[i].name
         downloadLink.dataset.raw = rawURL.href
 
         div.appendChild(board)
