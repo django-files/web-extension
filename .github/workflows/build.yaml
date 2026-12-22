@@ -41,20 +41,24 @@ jobs:
 
       - name: "Verify Version"
         if: ${{ inputs.version != '0.0.0' }}
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          jq -e '.version == "${{ inputs.version }}"' manifest.json
+          jq -e --arg v "$VERSION" '.version == $v' manifest.json
           cat -n manifest.json
 
       - name: "Build"
         run: npm run build
 
       - name: "Collect Artifacts"
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           mkdir -p .output
           cp web-ext-artifacts/* .output/
           unzip -q .output/django_files-chrome-*.zip -d .output/chrome
           unzip -q .output/django_files-firefox-*.zip -d .output/firefox
-          VERSION="${{ inputs.version }}"
+          VERSION="$INPUT_VERSION"
           if [ "${VERSION}" = "0.0.0" ]; then
             VERSION=$(jq -r '.version' manifest.json)
           fi
@@ -63,16 +67,18 @@ jobs:
       - name: "Validate"
         if: ${{ inputs.version != '0.0.0' }}
         working-directory: .output
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           ls -lAh .
-          jq -e '.version == "${{ inputs.version }}"' chrome/manifest.json
+          jq -e --arg v "$VERSION" '.version == $v' chrome/manifest.json
           echo "::group::chrome"
           ls -lAh chrome
           echo "::endgroup::"
           echo "::group::chrome/manifest.json"
           jq . chrome/manifest.json
           echo "::endgroup::"
-          jq -e '.version == "${{ inputs.version }}"' firefox/manifest.json
+          jq -e --arg v "$VERSION" '.version == $v' firefox/manifest.json
           echo "::group::firefox"
           ls -lAh firefox
           echo "::endgroup::"
